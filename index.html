@@ -364,7 +364,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--tex
         </select>
       </div>
       <div class="fg-row">
-        <div class="fg"><label>Activity Start Date</label><input type="date" id="m-startdate"></div>
+        <div class="fg"><label>Activity Start Date</label><input type="text" id="m-startdate" placeholder="Enter activity start date"></div>
         <div class="fg"><label>Responsible Person</label><input type="text" id="m-resp" placeholder="e.g. Provincial Focal Person"></div>
       </div>
       <div class="fg"><label>Collaborating Institutions</label><input type="text" id="m-inst" placeholder="e.g. Livestock Dept, EPA, WHO"></div>
@@ -431,35 +431,6 @@ const BACKEND_COLS = ["S.No","Recipient","Lead Sector","Core Capacity Area","Obj
   "Collaborating institutions","Activity start date","Activity status","Status update Date","Remarks/comments"];
 let BACKEND_URL = localStorage.getItem('naphs_backend_url') || '';
 
-function dateForDateInput(value){
-  if(value===undefined || value===null || value==='') return '';
-  const raw = String(value).trim();
-  if(!raw) return '';
-  // Already in the format required by input[type="date"].
-  const iso = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-  if(iso) return `${iso[1]}-${String(iso[2]).padStart(2,'0')}-${String(iso[3]).padStart(2,'0')}`;
-  // Google Sheets/Excel serial date (days from 1899-12-30).
-  if(/^\d+(?:\.\d+)?$/.test(raw)){
-    const serial = Number(raw);
-    if(serial > 20000 && serial < 100000){
-      const d = new Date(Date.UTC(1899,11,30) + Math.floor(serial)*86400000);
-      return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`;
-    }
-  }
-  // Common sheet display format: MM/DD/YYYY (also accepts M/D/YYYY).
-  const slash = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-  if(slash){
-    const month = Number(slash[1]), day = Number(slash[2]), year = Number(slash[3]);
-    if(month>=1 && month<=12 && day>=1 && day<=31)
-      return `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-  }
-  // Fallback for other parseable date strings returned by the sheet.
-  const parsed = new Date(raw);
-  if(!Number.isNaN(parsed.getTime())){
-    return `${parsed.getFullYear()}-${String(parsed.getMonth()+1).padStart(2,'0')}-${String(parsed.getDate()).padStart(2,'0')}`;
-  }
-  return '';
-}
 function rowToLeaf(row, id){
   const g = (k)=> (row[k]===undefined||row[k]===null) ? '' : String(row[k]).trim();
   return {
@@ -468,7 +439,7 @@ function rowToLeaf(row, id){
     indicator: g('Indicator'), strategic_action: g('List of Strategic Actions'),
     detailed_desc: g('Detailed action description'), item: g('Item Description/Sub-activities'),
     responsible: g('Responsible person'), institutions: g('Collaborating institutions'),
-    start_date: dateForDateInput(row['Activity start date']), status: g('Activity status'),
+    start_date: g('Activity start date'), status: g('Activity status'),
     status_date: g('Status update Date'), remarks: g('Remarks/comments')
   };
 }
